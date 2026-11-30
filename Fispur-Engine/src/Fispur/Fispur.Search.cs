@@ -44,7 +44,7 @@ namespace FispurEngine
 
             if (ply >= MAX_DEPTH - 1)
             {
-                return nnue.evaluate(board) + corrHistEntry / CorrHistGrain;
+                return nnue.evaluate(board) + corrHistEntry / 256;
             }
 
             int ogAlpha = alpha;
@@ -293,7 +293,7 @@ namespace FispurEngine
 
                         if (!inCheck && !move.IsCapture && !move.IsPromotion && Math.Abs(score) < MATE_BOUND && score > staticEval)
                         {
-                            updateCorrHist(ref corrHistEntry, score, rawEval, depthLeft);
+                            updateCorrHist(ref corrHistEntry, score, staticEval, depthLeft);
                         }
                     }
 
@@ -331,7 +331,7 @@ namespace FispurEngine
                 if (!inCheck && !bestMove.IsCapture && !bestMove.IsPromotion && Math.Abs(bestScore) < MATE_BOUND
                     && ((bound == Bound.BOUND_UPPER && bestScore < staticEval) || bound == Bound.BOUND_EXACT))
                 {
-                    updateCorrHist(ref corrHistEntry, bestScore, rawEval, depthLeft);
+                    updateCorrHist(ref corrHistEntry, bestScore, staticEval, depthLeft);
                 }
             }
 
@@ -392,7 +392,7 @@ namespace FispurEngine
 
             if (ply >= MAX_DEPTH - 1)
             {
-                return nnue.evaluate(board) + corrHistEntry / CorrHistGrain;
+                return nnue.evaluate(board) + corrHistEntry / 256;
             }
 
             bool pvNode = beta > alpha + 1;

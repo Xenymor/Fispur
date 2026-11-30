@@ -171,14 +171,11 @@ namespace FispurEngine
             public static readonly int SEDepthMargin = Tuning.resolve();
 
 
-            [Tunable(  256,     1,   500)]
-            public static readonly int CorrHistGrain = Tuning.resolve();
-
-            [Tunable(  256,    16,   500)]
+            [Tunable(  256,    64,   640)]
             public static readonly int CorrHistScale = Tuning.resolve();
 
-            [Tunable(16384,     0, 50000)]
-            public static readonly int CorrHistMax = Tuning.resolve();
+            [Tunable(16384,  4096, 32768)]
+            public static readonly int CorrHistDivisor = Tuning.resolve();
 
 
             [Tunable(  106,    21,  2048)]

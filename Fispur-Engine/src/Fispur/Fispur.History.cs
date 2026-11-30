@@ -33,7 +33,7 @@ namespace FispurEngine
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         static int correctEval(int rawEval, int corrHistEntry)
         {
-            return rawEval + (rawEval > -INFINITY ? corrHistEntry / CorrHistGrain : 0);
+            return rawEval + (rawEval > -INFINITY ? corrHistEntry / 256 : 0);
         }
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -68,13 +68,12 @@ namespace FispurEngine
             return ((sideToMove * 7 + (int)move.MovePieceType) * 64 + move.TargetSquare.Index) * 7 + (int)move.CapturePieceType;
         }
 
-        void updateCorrHist(ref int entry, int score, int rawEval, int depth)
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        void updateCorrHist(ref int entry, int score, int staticEval, int depth)
         {
-            int diff = (score - rawEval) * CorrHistGrain;
-            long w = Math.Clamp(depth + ONE_PLY, 0, 16 * ONE_PLY);
-            long scale = (long)CorrHistScale * ONE_PLY;
-            entry = (int)((entry * (scale - w) + diff * w) / scale);
-            entry = Math.Clamp(entry, -CorrHistMax, CorrHistMax);
+            long d = Math.Clamp(depth, ONE_PLY, 16 * ONE_PLY);
+            int bonus = (int) Math.Clamp((score - staticEval) * d * CorrHistScale / (ONE_PLY * 256), -CorrHistDivisor/4, CorrHistDivisor/4);
+            updateHist(ref entry, Math.Abs(bonus), CorrHistDivisor, bonus < 0);
         }
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
