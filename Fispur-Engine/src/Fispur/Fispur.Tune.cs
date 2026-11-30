@@ -10,30 +10,30 @@ namespace FispurEngine
     {
         public static class Tunables
         {
-            [Tunable( 2048,  1024, 16384)]
+            [Tunable( 1241,  1024, 16384)]
             public static readonly int LmrMinDepth = Tuning.resolve();
 
             [Tunable(    3,     1,    16, poisoned = true)]
             public static readonly int LmrMinMoves = Tuning.resolve();
 
-            [Tunable(   72,     0,   400)]
+            [Tunable(   27,     0,   400)]
             public static readonly int LmrBase = Tuning.resolve();
 
-            [Tunable(  331,   102,  2048)]
+            [Tunable(  202,   102,  2048)]
             public static readonly int LmrMult = Tuning.resolve();
 
 
-            [Tunable( 1927,     0,  4096)]
+            [Tunable( 1772,     0,  4096)]
             public static readonly int CutNodeReduction = Tuning.resolve();
 
-            [Tunable(-1165, -4096,     0)]
+            [Tunable(-1056, -4096,     0)]
             public static readonly int PVNodeReduction = Tuning.resolve();
 
-            [Tunable( 1121,     0,  4096)]
+            [Tunable(  689,     0,  4096)]
             public static readonly int TTCaptReduction = Tuning.resolve();
 
 
-            [Tunable( 9216,  1024, 16384)]
+            [Tunable( 7271,  1024, 16384)]
             public static readonly int RfpMaxDepth = Tuning.resolve();
 
             [Tunable(  107,    10,   500)]
@@ -43,7 +43,7 @@ namespace FispurEngine
             public static readonly int RFPImpMargin = Tuning.resolve();
 
 
-            [Tunable( 7168,  1024, 16384)]
+            [Tunable( 6652,  1024, 16384)]
             public static readonly int FpMaxDepth = Tuning.resolve();
 
             [Tunable(  211,    10,   500)]
@@ -95,16 +95,16 @@ namespace FispurEngine
             public static readonly int CHistBonusBase = Tuning.resolve();
 
 
-            [Tunable( 3072,  1024,  8192)]
+            [Tunable( 1878,  1024,  8192)]
             public static readonly int NMPMinDepth = Tuning.resolve();
 
-            [Tunable( 3072,  1024,  6144)]
+            [Tunable( 2757,  1024,  6144)]
             public static readonly int NMPReductionB = Tuning.resolve();
 
-            [Tunable(  256,   102,   512)]
+            [Tunable(  210,   102,   512)]
             public static readonly int NMPReductionMult = Tuning.resolve();
 
-            [Tunable( 5243,  2621, 13107)]
+            [Tunable( 4323,  2621, 13107)]
             public static readonly int NMPEvalMult = Tuning.resolve();
 
             [Tunable(   80,     5,   200)]
@@ -114,7 +114,7 @@ namespace FispurEngine
             public static readonly int ASPWindowReset = Tuning.resolve();
 
 
-            [Tunable( 4096,  1024,  8192)]
+            [Tunable( 4251,  1024,  8192)]
             public static readonly int SEEPMaxDepth = Tuning.resolve();
 
             [Tunable(   51,     0,  1415)]
@@ -145,20 +145,20 @@ namespace FispurEngine
             public static readonly int[] pieceVals = [0, 283, KnightValue, BishopValue, RookValue, QueenValue, 1_000_000];
 
 
-            [Tunable( 4096,  1024,  8192)]
+            [Tunable( 4167,  1024,  8192)]
             public static readonly int LMPMaxDepth = Tuning.resolve();
 
             [Tunable(    9,     1,    20, poisoned = true)]
             public static readonly int LMPBase = Tuning.resolve();
 
 
-            [Tunable( 4096,     0,  8192)]
+            [Tunable( 3681,     0,  8192)]
             public static readonly int MinIIRDepth = Tuning.resolve();
 
 
             public static readonly int SEMinPly = 0;
 
-            [Tunable( 7168,  4096, 12288)]
+            [Tunable( 6606,  4096, 12288)]
             public static readonly int SEMinDepth = Tuning.resolve();
 
             [Tunable(   24,     8,    56)]
@@ -167,7 +167,7 @@ namespace FispurEngine
             [Tunable(   17,     0,    60)]
             public static readonly int SEDMargin = Tuning.resolve();
 
-            [Tunable( 3072,  1024,  6144)]
+            [Tunable( 2879,  1024,  6144)]
             public static readonly int SEDepthMargin = Tuning.resolve();
 
 
@@ -181,7 +181,7 @@ namespace FispurEngine
             public static readonly int CorrHistMax = Tuning.resolve();
 
 
-            [Tunable(  102,    21,  2048)]
+            [Tunable(  106,    21,  2048)]
             public static readonly int HHLMRMult = Tuning.resolve();
 
 
