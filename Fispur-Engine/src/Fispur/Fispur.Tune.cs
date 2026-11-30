@@ -22,6 +22,12 @@ namespace FispurEngine
             [Tunable(  202,   102,  2048)]
             public static readonly int LmrMult = Tuning.resolve();
 
+            [Tunable(   27,     0,   400)]
+            public static readonly int CapLmrBase = Tuning.resolve();
+
+            [Tunable(  202,   102,  2048)]
+            public static readonly int CapLmrMult = Tuning.resolve();
+
 
             [Tunable( 1772,     0,  4096)]
             public static readonly int CutNodeReduction = Tuning.resolve();
@@ -183,6 +189,9 @@ namespace FispurEngine
 
             [Tunable(  106,    21,  2048)]
             public static readonly int HHLMRMult = Tuning.resolve();
+
+            [Tunable(  106,    21,  2048)]
+            public static readonly int CHLMRMult = Tuning.resolve();
 
 
             [Tunable(   57,    26,   102)]

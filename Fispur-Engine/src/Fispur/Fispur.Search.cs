@@ -219,22 +219,32 @@ namespace FispurEngine
                 else
                 {
                     int reduction = 0;
-                    if (depthLeft >= LmrMinDepth && searchedCount >= LmrMinMoves && !inCheck && !move.IsCapture && !move.IsPromotion)
+                    if (depthLeft >= LmrMinDepth && searchedCount >= LmrMinMoves && !inCheck)
                     {
-                        reduction = lmrReduction(depthLeft, searchedCount) - quietHist * HHLMRMult / 1024;
-                        if (cutNode)
+                        if (!move.IsCapture && !move.IsPromotion)
                         {
-                            reduction += CutNodeReduction;
+                            reduction = lmrReduction(depthLeft, searchedCount) - quietHist * HHLMRMult / 1024;
+                            if (cutNode)
+                            {
+                                reduction += CutNodeReduction;
+                            }
+                            if (pvNode)
+                            {
+                                reduction += PVNodeReduction;
+                            }
+                            if (ttEntry.move.IsCapture)
+                            {
+                                reduction += TTCaptReduction;
+                            }
                         }
-                        if (pvNode)
+                        else if (!move.IsPromotion)
                         {
-                            reduction += PVNodeReduction;
+                            reduction = lmrCapReduction(depthLeft, searchedCount) - captureHist[getCaptureHistIndex(sideToMove, move)] * CHLMRMult / 1024;
                         }
-                        if (ttEntry.move.IsCapture)
+                        if (!move.IsPromotion)
                         {
-                            reduction += TTCaptReduction;
+                            reduction = Math.Clamp(reduction + (improving ? 0 : ONE_PLY), 0, depthLeft);
                         }
-                        reduction = Math.Clamp(reduction + (improving ? 0 : ONE_PLY), 0, depthLeft);
                     }
                     score = -alphaBeta(board, ply + 1, baseSearchDepth - reduction, -(alpha + 1), -alpha, cutNode: pvNode || !cutNode);
                     if (reduction > 0 && score > alpha)
@@ -542,30 +552,50 @@ namespace FispurEngine
         const int LMR_DEPTHS = (MAX_DEPTH * ONE_PLY) >> LMR_DEPTH_SHIFT, LMR_MOVES = 218;
         static readonly double[] lmrLnDepth = new double[LMR_DEPTHS];
         static readonly double[] lmrLnMoves = new double[LMR_MOVES];
+        static readonly double[] capLmrLnDepth = new double[LMR_DEPTHS];
+        static readonly double[] capLmrLnMoves = new double[LMR_MOVES];
         static double lmrBase, lmrScale;
+        static double capLmrBase, capLmrScale;
         static int lmrBuiltBase = int.MinValue, lmrBuiltMult = int.MinValue;
+        static int capLmrBuiltBase = int.MinValue, capLmrBuiltMult = int.MinValue;
 
         static void ensureLmrTable()
         {
-            if (lmrBuiltBase == LmrBase && lmrBuiltMult == LmrMult)
+            if (lmrBuiltBase != LmrBase || lmrBuiltMult != LmrMult)
             {
-                return;
+                for (int d = 1; d < LMR_DEPTHS; d++)
+                {
+                    lmrLnDepth[d] = Math.Log(d / (double)(ONE_PLY >> LMR_DEPTH_SHIFT));
+                }
+                for (int m = 1; m < LMR_MOVES; m++)
+                {
+                    lmrLnMoves[m] = Math.Log(m);
+                }
+
+                lmrBase = ONE_PLY * (LmrBase / 100.0);
+                lmrScale = ONE_PLY * LmrMult / 1024.0;
+
+                lmrBuiltBase = LmrBase;
+                lmrBuiltMult = LmrMult;
             }
 
-            for (int d = 1; d < LMR_DEPTHS; d++)
+            if (capLmrBuiltBase != CapLmrBase || capLmrBuiltMult != CapLmrMult)
             {
-                lmrLnDepth[d] = Math.Log(d / (double)(ONE_PLY >> LMR_DEPTH_SHIFT));
-            }
-            for (int m = 1; m < LMR_MOVES; m++)
-            {
-                lmrLnMoves[m] = Math.Log(m);
-            }
+                for (int d = 1; d < LMR_DEPTHS; d++)
+                {
+                    capLmrLnDepth[d] = Math.Log(d / (double)(ONE_PLY >> LMR_DEPTH_SHIFT));
+                }
+                for (int m = 1; m < LMR_MOVES; m++)
+                {
+                    capLmrLnMoves[m] = Math.Log(m);
+                }
 
-            lmrBase = ONE_PLY * (LmrBase / 100.0);
-            lmrScale = ONE_PLY * LmrMult / 1024.0;
+                capLmrBase = ONE_PLY * (CapLmrBase / 100.0);
+                capLmrScale = ONE_PLY * CapLmrMult / 1024.0;
 
-            lmrBuiltBase = LmrBase;
-            lmrBuiltMult = LmrMult;
+                capLmrBuiltBase = CapLmrBase;
+                capLmrBuiltMult = CapLmrMult;
+            }
         }
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -576,6 +606,16 @@ namespace FispurEngine
             double lnMoves = moves < LMR_MOVES ? lmrLnMoves[moves] : Math.Log(moves);
 
             return (int)(lmrBase + lnDepth * lnMoves * lmrScale);
+        }
+
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        static int lmrCapReduction(int depthLeft, int moves)
+        {
+            int d = depthLeft >> LMR_DEPTH_SHIFT;
+            double lnDepth = d < LMR_DEPTHS ? capLmrLnDepth[d] : Math.Log(depthLeft / (double)ONE_PLY);
+            double lnMoves = moves < LMR_MOVES ? capLmrLnMoves[moves] : Math.Log(moves);
+
+            return (int)(capLmrBase + lnDepth * lnMoves * capLmrScale);
         }
     }
 }
