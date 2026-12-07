@@ -439,6 +439,14 @@ namespace FispurEngine
             board.GetLegalMovesNonAlloc(ref moves, !(inCheck && pvNode));
             int moveCount = moves.Length;
 
+            if (moveCount == 0 && inCheck)
+            {
+                moves = new Span<Move>(mv, 218);
+                board.GetLegalMovesNonAlloc(ref moves);
+                moveCount = moves.Length;
+            }
+
+
             if (moveCount == 0)
             {
                 return inCheck ? -MATE + ply : eval;
