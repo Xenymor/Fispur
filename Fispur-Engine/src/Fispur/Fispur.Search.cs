@@ -436,7 +436,7 @@ namespace FispurEngine
 
             Move* mv = stackalloc Move[218];
             Span<Move> moves = new Span<Move>(mv, 218);
-            board.GetLegalMovesNonAlloc(ref moves, !inCheck);
+            board.GetLegalMovesNonAlloc(ref moves, !(inCheck && pvNode));
             int moveCount = moves.Length;
 
             if (moveCount == 0)
