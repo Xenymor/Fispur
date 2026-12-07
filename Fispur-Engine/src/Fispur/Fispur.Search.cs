@@ -396,21 +396,22 @@ namespace FispurEngine
                 return 0;
             }
 
+
             ref int corrHistEntry = ref getCorrHistEntry(board);
-
-            var prevPPE = ppStack[ply - 1];
-
-            if (ply >= MAX_DEPTH - 1)
-            {
-                return nnue.evaluate(board) + corrHistEntry / CorrHistGrain;
-            }
-
-            bool pvNode = beta > alpha + 1;
 
             if (isDraw(board))
             {
                 return 0;
             }
+
+            if (ply > rootDepth * 2 && !inCheck || ply >= MAX_DEPTH - 1)
+            {
+                return nnue.evaluate(board) + corrHistEntry / CorrHistGrain;
+            }
+
+            var prevPPE = ppStack[ply - 1];
+
+            bool pvNode = beta > alpha + 1;
 
             TTEntry ttEntry = probeTT(board.ZobristKey, out bool hasEntry);
             int ttScore = hasEntry ? scoreFromTT(ttEntry.score, ply) : -INFINITY;
