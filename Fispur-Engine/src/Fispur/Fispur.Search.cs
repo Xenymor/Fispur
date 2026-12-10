@@ -104,7 +104,7 @@ namespace FispurEngine
                 improving = false;
             }
 
-            int rfpMargin = RfpMargin * depthLeft / ONE_PLY - (improving ? RFPImpMargin : 0);
+            int rfpMargin = Math.Max(0, RfpMargin * depthLeft / ONE_PLY - (improving ? RFPImpMargin : 0));
 
             if (!inSE && !inCheck && !pvNode && depthLeft <= RfpMaxDepth && Math.Abs(beta) < MATE_BOUND && eval >= beta + rfpMargin)
             {
