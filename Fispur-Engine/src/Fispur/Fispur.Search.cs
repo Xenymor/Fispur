@@ -188,7 +188,8 @@ namespace FispurEngine
             int sideToMove = board.IsWhiteToMove ? 0 : 1;
 
             int* scores = stackalloc int[moveCount];
-            scoreMoves(board, ply, mv, scores, moveCount, ttEntry.move, prevPPE.pieceMoved, prevPPE.targetSquare, sideToMove);
+            int* hists = stackalloc int[moveCount];
+            scoreMoves(board, ply, mv, scores, moveCount, ttEntry.move, prevPPE.pieceMoved, prevPPE.targetSquare, sideToMove, hists);
 
             Move bestMove = Move.NullMove;
             int bestScore = -INFINITY;
@@ -196,14 +197,13 @@ namespace FispurEngine
 
             for (int i = 0; i < moveCount; i++)
             {
-                Move move = pickMove(mv, scores, i, moveCount);
+                Move move = pickMove(mv, scores, i, moveCount, hists);
+                int hist = hists[i];
 
-                if (shouldPrune(board, depthLeft, alpha, inCheck, ppEntry.excludedMove, prevPPE.pieceMoved, prevPPE.targetSquare, pvNode, inSE, eval, improving, searchedCount, sideToMove, bestScore, fpMargin, move))
+                if (shouldPrune(board, depthLeft, alpha, inCheck, ppEntry.excludedMove, prevPPE.pieceMoved, prevPPE.targetSquare, pvNode, inSE, eval, improving, searchedCount, sideToMove, bestScore, fpMargin, move, hist))
                 {
                     continue;
                 }
-
-                int quietHist = move.IsCapture ? 0 : quietHistory(board, move, sideToMove, prevPPE.pieceMoved, prevPPE.targetSquare);
 
                 long nodesBefore = nodes;
 
@@ -223,7 +223,7 @@ namespace FispurEngine
                     {
                         if (!move.IsCapture && !move.IsPromotion)
                         {
-                            reduction = lmrReduction(depthLeft, searchedCount) - quietHist * HHLMRMult / 1024;
+                            reduction = lmrReduction(depthLeft, searchedCount) - hist * HHLMRMult / 1024;
                             if (cutNode)
                             {
                                 reduction += CutNodeReduction;
@@ -239,7 +239,7 @@ namespace FispurEngine
                         }
                         else if (!move.IsPromotion)
                         {
-                            reduction = lmrCapReduction(depthLeft, searchedCount) - captureHist[getCaptureHistIndex(sideToMove, move)] * CHLMRMult / 1024;
+                            reduction = lmrCapReduction(depthLeft, searchedCount) - hist * CHLMRMult / 1024;
                         }
                         if (!move.IsPromotion)
                         {
@@ -349,7 +349,7 @@ namespace FispurEngine
         }
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        private bool shouldPrune(Board board, int depthLeft, int alpha, bool inCheck, int excludedMove, int prevPiece, int prevTo, bool pvNode, bool inSE, int eval, bool improving, int searchedCount, int sideToMove, int bestScore, int fpMargin, Move move)
+        private bool shouldPrune(Board board, int depthLeft, int alpha, bool inCheck, int excludedMove, int prevPiece, int prevTo, bool pvNode, bool inSE, int eval, bool improving, int searchedCount, int sideToMove, int bestScore, int fpMargin, Move move, int quietHist)
         {
             if (move.RawValue == excludedMove)
             {
@@ -376,8 +376,7 @@ namespace FispurEngine
                     }
                     if (!move.IsCapture)
                     {
-                        int seepHist = quietHistory(board, move, sideToMove, prevPiece, prevTo);
-                        if (!see(board, move, Math.Min(0, -SEEPThreshold * depthLeft / ONE_PLY - seepHist * SEEPHistMult / 32_768)))
+                        if (!see(board, move, Math.Min(0, -SEEPThreshold * depthLeft / ONE_PLY - quietHist * SEEPHistMult / 32_768)))
                         {
                             return true;
                         }
@@ -447,13 +446,14 @@ namespace FispurEngine
             int sideToMove = board.IsWhiteToMove ? 0 : 1;
 
             int* scores = stackalloc int[moveCount];
-            scoreMoves(board, ply, mv, scores, moveCount, ttEntry.move, prevPPE.pieceMoved, prevPPE.targetSquare, sideToMove);
+            int* hists = stackalloc int[moveCount];
+            scoreMoves(board, ply, mv, scores, moveCount, ttEntry.move, prevPPE.pieceMoved, prevPPE.targetSquare, sideToMove, hists);
 
             int bestScore = inCheck ? -INFINITY : eval;
 
             for (int i = 0; i < moveCount; i++)
             {
-                Move move = pickMove(mv, scores, i, moveCount);
+                Move move = pickMove(mv, scores, i, moveCount, hists);
 
                 if (!inCheck && scores[i] < BAD_CAPTURE_CUTOFF)
                 {

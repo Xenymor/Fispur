@@ -14,8 +14,21 @@ namespace FispurEngine
         const int BAD_CAPTURE_CUTOFF = -500_000;
         const int KILLER_SCORE = 900_000;
 
-        private int scoreMove(Board board, int ply, Move move, Move ttMove, int prevPiece, int prevTo, int sideToMove)
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        private unsafe int scoreMove(Board board, int ply, Move move, Move ttMove, int prevPiece, int prevTo, int sideToMove, int* hists, int index)
         {
+            int hist;
+
+            if (move.IsCapture)
+            {
+                hist = captureHist[getCaptureHistIndex(sideToMove, move)];
+            } else
+            {
+                hist = quietHistory(board, move, sideToMove, prevPiece, prevTo);
+            }
+
+            hists[index] = hist;
+
             if (move.Equals(ttMove))
             {
                 return TT_SCORE;
@@ -23,11 +36,10 @@ namespace FispurEngine
 
             if (move.IsCapture)
             {
-                int captureHistScore = captureHist[getCaptureHistIndex(sideToMove, move)];
-                int seeThreshold = move.IsPromotion || move.IsEnPassant ? 0 : -captureHistScore * CaptureHistSEEMult / 32_768;
+                int seeThreshold = move.IsPromotion || move.IsEnPassant ? 0 : -hist * CaptureHistSEEMult / 32_768;
                 return (see(board, move, seeThreshold) ? GOOD_CAPTURE_SCORE : BAD_CAPTURE_SCORE)
                     + MvvMult * pieceVals[(int)move.CapturePieceType] / 16
-                    + captureHistScore;
+                    + hist;
             }
 
             if (move.Equals(killers[ply]))
@@ -35,20 +47,20 @@ namespace FispurEngine
                 return KILLER_SCORE;
             }
 
-            return quietHistory(board, move, sideToMove, prevPiece, prevTo);
+            return hist;
         }
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        unsafe void scoreMoves(Board board, int ply, Move* moves, int* scores, int moveCount, Move ttMove, int prevPiece, int prevTo, int sideToMove)
+        unsafe void scoreMoves(Board board, int ply, Move* moves, int* scores, int moveCount, Move ttMove, int prevPiece, int prevTo, int sideToMove, int* hists)
         {
             for (int i = 0; i < moveCount; i++)
             {
-                scores[i] = scoreMove(board, ply, moves[i], ttMove, prevPiece, prevTo, sideToMove);
+                scores[i] = scoreMove(board, ply, moves[i], ttMove, prevPiece, prevTo, sideToMove, hists, i);
             }
         }
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        static unsafe Move pickMove(Move* moves, int* scores, int i, int moveCount)
+        static unsafe Move pickMove(Move* moves, int* scores, int i, int moveCount, int* hists)
         {
             int best = i;
             int bestVal = scores[i];
@@ -63,6 +75,7 @@ namespace FispurEngine
             }
 
             (moves[i], moves[best]) = (moves[best], moves[i]);
+            (hists[i], hists[best]) = (hists[best], hists[i]);
             scores[best] = scores[i];
             scores[i] = bestVal;
 
