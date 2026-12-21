@@ -271,9 +271,9 @@ namespace FispurEngine
                 {
                     if (!inSE)
                     {
-                        int hhBonus = Math.Min(MaxHistBonus, HistBonusMult * depthLeft / ONE_PLY + HistBonusBase);
-                        int contBonus = Math.Min(MaxCHistBonus, CHistBonusMult * depthLeft / ONE_PLY + CHistBonusBase);
-                        int capBonus = Math.Min(CaptureMaxHistBonus, CaptureHistBonusMult * depthLeft / ONE_PLY + CaptureHistBonusBase);
+                        int hhBonus = Math.Clamp(HistBonusMult * depthLeft / ONE_PLY + HistBonusBase, 0, MaxHistBonus);
+                        int contBonus = Math.Clamp(CHistBonusMult * depthLeft / ONE_PLY + CHistBonusBase, 0, MaxCHistBonus);
+                        int capBonus = Math.Clamp(CaptureHistBonusMult * depthLeft / ONE_PLY + CaptureHistBonusBase, 0, CaptureMaxHistBonus);
 
                         if (!move.IsCapture)
                         {
